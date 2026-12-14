@@ -9,14 +9,28 @@ Data: FMA (github.com/mdeff/fma), `fma_small` (8 balanced genres, 8,000 x 30 s c
 - **Supplement/appendix:** encouraged, any length, AI allowed (figures, tables, derivations, code details).
 - Submission channel isn't stated in the slides (proposal went to Gradescope; check Canvas / Ed).
 
-## Quick start (cluster)
+## Quick start on Yale's Bouchet cluster
+You only need two things: the data in `data/`, and a Jupyter session. The Slurm scripts are optional.
 ```bash
-pip install -r requirements.txt
-bash scripts/download_data.sh data                 # fma_metadata.zip, 342 MiB, sha1-checked
-python src/baselines.py --meta-dir data/fma_metadata --out results/small_all            # ~10-30 min CPU
-sbatch slurm/run_baselines.sbatch                  # all feature-set ablations
-sbatch slurm/run_cnn.sbatch                        # downloads fma_small (7.2 GiB), builds log-mels, trains CNN on 1 GPU
+git clone -b sean-salvador https://github.com/SeanSalvador2/iml-project.git && cd iml-project
+bash scripts/setup_bouchet.sh                      # once: conda env "iml", visible in OnDemand Jupyter
+bash scripts/download_data.sh data --audio         # metadata 342 MiB + fma_small 7.2 GiB, sha1-checked
+sbatch slurm/make_mels.sbatch                      # once: log-mels for notebooks 04 to 07 (CPU job)
 ```
+Then open https://ood-bouchet.ycrc.yale.edu (a course account uses its own `<courseid>.ycrc.yale.edu`), start
+**Jupyter**, pick the `iml` environment, and set the partition:
+- notebooks 01 to 03: `day` (course account: `education`), 8 CPUs, 32 GiB, no GPU
+- notebooks 04 to 07: `gpu` or `gpu_devel` (course account: `education_gpu`) with 1 GPU, 8 CPUs, 48 GiB
+
+No paths to set: the notebooks look in the repo's `data/` folder by default and write to `results/notebooks/`.
+Point them elsewhere with the `FMA_META`, `FMA_AUDIO`, `FMA_MELS` and `RESULTS` environment variables.
+
+**When to use `sbatch` instead:** a run longer than your Jupyter session (course OnDemand sessions stop at 6 hours),
+or several seeds overnight. `slurm/run_notebook.sbatch` runs any notebook headless and saves it with outputs;
+`run_baselines.sbatch` and `run_cnn.sbatch` run the plain scripts in `src/`.
+Bouchet GPU partitions never give a GPU unless you ask with `--gpus=1`. Keep data in home or project storage,
+not scratch (scratch files are deleted after 30 days).
+
 Every script was smoke-tested end to end on synthetic data in the exact FMA file format (`src/make_synthetic.py`). **No real FMA numbers have been produced yet**: the FMA download host is not reachable from the environment where this was built, so the first real run happens on the cluster.
 
 ## Files
@@ -29,7 +43,8 @@ Every script was smoke-tested end to end on synthetic data in the exact FMA file
 | `src/make_synthetic.py` | Fake FMA-format metadata (and optional mp3s) for smoke tests; numbers on it mean nothing |
 | `src/make_melspecs.py` | mp3 -> log-mel (sr 22050, n_fft 2048, hop 512, 128 mels, 128 x 1292), skips the 6 known-bad clips |
 | `src/cnn.py` | Short-chunk CNN (5 conv blocks), random 3 s crops + SpecAugment, clip-level averaging over crops, Grad-CAM frequency profiles per genre |
-| `slurm/*.sbatch` | Cluster jobs (edit partition / env lines for Yale McCleary/Grace or BU SCC) |
+| `scripts/setup_bouchet.sh` | One-time conda env setup on Bouchet, registered for OnDemand Jupyter |
+| `slurm/*.sbatch` | Optional Bouchet jobs: build log-mels, run a notebook headless, script versions of baselines and CNN |
 
 ## Notebooks (`notebooks/`)
 Teaching-style starter notebooks that reuse `src/`. Paths come from environment variables, so the same notebooks run on the cluster:
