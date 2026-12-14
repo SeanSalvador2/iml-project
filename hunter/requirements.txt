@@ -1,0 +1,9 @@
+# Reproduction environment, Python 3.12. CPU builds of PyTorch work.
+numpy==2.3.5
+pandas==2.2.3
+scipy==1.17.0
+scikit-learn==1.8.0
+matplotlib==3.10.8
+packaging==26.4
+soundfile==0.14.0
+torch==2.10.0
