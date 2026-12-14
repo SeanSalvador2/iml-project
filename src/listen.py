@@ -32,12 +32,19 @@ def load_clip(tid, offset=0.0, duration=30.0, sr=SR):
     return y if len(y) > sr else None
 
 
-def pick_clips(meta, genre=None, artist=None, track_ids=None, split=None, n=1, seed=None):
+def available(meta):
+    """Rows whose mp3 is on disk (on Colab with AUDIO="sample" that is a few clips per genre)."""
+    m = meta.drop(index=[i for i in BAD_SMALL if i in meta.index])
+    return m[[os.path.exists(audio_path(t)) for t in m.index]]
+
+
+def pick_clips(meta, genre=None, artist=None, track_ids=None, split=None, n=1, seed=None, on_disk=True):
     """Choose tracks by genre, artist name (substring, any case), explicit ids, and/or split.
 
-    Broken mp3s are skipped. seed=None gives a new random draw each run; set it to repeat a draw.
+    Broken mp3s are skipped, and so are clips not on disk (on_disk=True). seed=None gives a new random draw
+    each run; set it to repeat a draw.
     """
-    m = meta.drop(index=[i for i in BAD_SMALL if i in meta.index])
+    m = available(meta) if on_disk else meta.drop(index=[i for i in BAD_SMALL if i in meta.index])
     if track_ids is not None:
         return m.loc[[t for t in np.atleast_1d(track_ids) if t in m.index]]
     if genre is not None:

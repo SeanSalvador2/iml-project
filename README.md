@@ -26,12 +26,48 @@ with 1 GPU for 04 to 07 (a course account uses `education` and `education_gpu`).
 
 Every script was smoke-tested end to end on synthetic data in the exact FMA file format (`src/make_synthetic.py`). **No real FMA numbers have been produced yet**: the FMA download host is not reachable from the environment where this was built, so the first real run happens on the cluster.
 
+## Running on Google Colab
+Open a notebook with its badge, then run its **Setup** cell first. On Colab that cell copies this repo onto the Colab
+machine, installs the few packages Colab lacks, and gets the data (`src/colab.py`). On Bouchet or a laptop the cell
+does nothing.
+
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/01_explore_data.ipynb) `01_explore_data`
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/02_baselines.ipynb) `02_baselines`
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/03_artist_leakage_and_other_labels.ipynb) `03_artist_leakage_and_other_labels`
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/04_cnn_and_sequence_models.ipynb) `04_cnn_and_sequence_models`
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/05_vae.ipynb) `05_vae`
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/06_trust_and_stats.ipynb) `06_trust_and_stats`
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/07_diffusion_optional.ipynb) `07_diffusion_optional`
+
+**One-time steps (the repo is private):**
+1. The first time a badge opens, Colab asks to connect to GitHub. Allow it and tick "include private repos".
+2. On GitHub, make a fine-grained personal access token with read-only "Contents" access to this one repo.
+3. In Colab, open the key icon (Secrets) on the left, add a secret named `GITHUB_TOKEN` with that token, and turn on
+   notebook access. Secrets stay with your Google account, so this is once, not per notebook.
+
+**Where the data goes.** The Setup cell asks to connect Google Drive and keeps the downloads in
+`MyDrive/fma_cache` (metadata zip 342 MiB, audio zip 7.2 GiB, so the free 15 GB of Drive is enough), then unzips onto
+the Colab machine's own disk, which is wiped when the session ends. Figures and tables go to `MyDrive/iml-results`.
+Each notebook's Setup cell gets only what it needs:
+
+| notebooks | `AUDIO` | `MELS` | first time | later sessions |
+|---|---|---|---|---|
+| 02, 03, 06 | `None` | `False` | metadata only, about a minute | seconds |
+| 01 | `"sample"` | `False` | metadata + audio zip, then 25 clips per genre unzipped | about a minute |
+| 04, 05, 07 | `None` | `True` | audio zip, then all spectrograms are made once (about an hour) and saved to Drive | copy 2.6 GB from Drive, a few minutes |
+
+Download speed from the FMA server varies; expect roughly 5 to 20 minutes for the 7.2 GiB zip. Use a GPU runtime
+(Runtime > Change runtime type) for 04, 05 and 07. Free Colab gives about 12 GB of RAM, about 100 GB of disk, and
+disconnects after about 90 minutes idle or 12 hours total, so save results to Drive.
+
 ## Files
 | File | What it does |
 |---|---|
 | `scripts/download_data.sh` | Official download + sha1 check (`--audio` also gets fma_small) |
 | `src/fma_data.py` | Loads tracks.csv / features.csv (518 librosa features = 74 base dims x 7 stats), official split, feature groups and named feature sets |
 | `src/baselines.py` | L1 logistic regression path, RBF/poly kernel SVM, random Fourier features; test metrics, confusion matrices, lasso path by feature group, group permutation importance |
+| `src/colab.py` | Colab setup: installs what is missing, downloads to Drive once with sha1 check, unzips, makes spectrograms once |
+| `src/listen.py` | Play clips and plot waveform, log-mel, chroma and MFCC (notebook 01) |
 | `src/nb_common.py` | Shared notebook helpers: config from env vars, metadata loading, confusion plots, artist-level bootstrap |
 | `src/make_synthetic.py` | Fake FMA-format metadata (and optional mp3s) for smoke tests; numbers on it mean nothing |
 | `src/make_melspecs.py` | mp3 -> log-mel (sr 22050, n_fft 2048, hop 512, 128 mels, 128 x 1292), skips the 6 known-bad clips |
