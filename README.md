@@ -44,8 +44,15 @@ cd notebooks && jupyter lab        # or: jupyter nbconvert --to notebook --execu
 | `01_explore_data.ipynb` | files, split, artists per genre, other labels (sub-genres, listens, dates, Echonest), the 518 features, correlation and graphical lasso, PCA and t-SNE, waveforms and spectrograms |
 | `02_baselines.ipynb` | floors, L1 logistic regression path, ridge, RBF and polynomial SVM, random features and a double-descent curve, MLP, confusion matrices, artist-level bootstrap CIs, feature-set ablation, group permutation importance |
 | `03_artist_leakage_and_other_labels.ipynb` | random vs artist-grouped CV (leakage gap), artist probes, erasing artist directions by projection, mixed-model variance shares, other targets (sub-genre, listens, year, Echonest) |
+| `04_cnn_and_sequence_models.ipynb` (GPU) | short-chunk CNN on log-mels, CRNN (CNN + GRU) and a small transformer over 10 chunks, chunk-shuffle order test, Grad-CAM and band occlusion, saved embeddings, optional per-genre HMMs |
 
 All notebooks were run top to bottom on fake data in the FMA file format (`python src/make_synthetic.py data/fake_meta --n 800 --audio-dir data/fake_audio`), not yet on real FMA.
+
+### What we took from the dataset repo (`mdeff/fma`)
+- Sanity check: their `usage.ipynb` gets **46.4%** test accuracy on fma_small with a default RBF SVM on the 140 MFCC features. Notebook 02 reruns that exact recipe first.
+- Their `baselines.ipynb` table is on **fma_medium** (16 unbalanced genres), e.g. SVM-RBF 62.9% on all 518 features, so it is context only, not our comparison. Their raw-audio deep models were unfinished.
+- Notebook 01 checks the official split (800 / 100 / 100 per genre) and shows sub-genre co-occurrence like their `analysis.ipynb`.
+- Conventions we match: `('set','split')` and `('track','genre_top')`, list columns parsed with `ast.literal_eval`, audio path `AUDIO_DIR/123/123456.mp3`, features standardized with training statistics. We do not use their Keras/py3.6 code.
 
 ## Plan
 
