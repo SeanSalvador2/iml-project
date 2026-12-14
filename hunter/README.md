@@ -1,5 +1,9 @@
 # FMA-small experiment guide
 
+**[New experiment and reproduction guide](TRANSFER.md)** · [Accuracy and recall comparison](reference/upgrade/improvement.png) · [Paired intervals](reference/upgrade/paired.csv)
+
+Run `python hunter/upgrade.py --replay` to inspect the new results. The commands below reproduce the original experiment used as the comparison.
+
 This directory contains code, diagnostic plots and machine-readable results. It leaves the team notebooks and shared scripts intact. The recorded run used the [official FMA data](https://github.com/mdeff/fma) and the track splits in `tracks.csv`. The manuscript and disclosure are for the team to write.
 
 ## Inspect or reproduce

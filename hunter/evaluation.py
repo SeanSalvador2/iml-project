@@ -40,19 +40,28 @@ def _genre_errors(model, labels, cm):
     })
 
 
-def evaluate(test, predictions, labels, out, *, draws=5000, seed=3650):
+def evaluate(test, predictions, labels, out, *, draws=5000, seed=3650, contrasts=None):
     """Write test tables. Predictions must follow test row order.
 
     Resample artists uniformly with replacement, carrying along all their
     tracks. Scores remain track-weighted. Shared draws give paired intervals
-    for RBF minus each alternative, conditional on the fitted models.
+    conditional on the fitted models. Each contrast is (reference, alternative).
+    The original experiment defaults to the RBF comparisons.
     """
     if test.empty or test.index.hasnans or not test.index.is_unique:
         raise ValueError("Expected one test row per track ID")
     if test.artist_id.isna().any() or draws < 1:
         raise ValueError("Bootstrap requires complete artist IDs and positive draws")
-    if "rbf" not in predictions or set(predictions) & {"track_id", "genre", "artist_id"}:
-        raise ValueError("Include rbf and use model names distinct from metadata columns")
+    if not predictions or set(predictions) & {"track_id", "genre", "artist_id"}:
+        raise ValueError("Provide model names distinct from metadata columns")
+    if contrasts is None:
+        if "rbf" not in predictions:
+            raise ValueError("Include rbf or provide explicit contrasts")
+        contrasts = [("rbf", name) for name in predictions if name != "rbf"]
+        if "hybrid" in predictions and "matched" in predictions:
+            contrasts.append(("hybrid", "matched"))
+    if any(a not in predictions or b not in predictions for a, b in contrasts):
+        raise ValueError("Unknown model in requested contrast")
 
     def encode(values):
         if np.shape(values) != (len(test),):
@@ -92,11 +101,8 @@ def evaluate(test, predictions, labels, out, *, draws=5000, seed=3650):
     metrics = [{"model": name, **_intervals(values)} for name, values in scores.items()]
     pd.DataFrame(metrics).to_csv(out / "metrics.csv", index=False)
     paired = []
-    contrasts = [("rbf", name) for name in scores if name != "rbf"]
-    if "hybrid" in scores and "matched" in scores:
-        contrasts.append(("hybrid", "matched"))
     for reference, name in contrasts:
         delta = {metric: scores[reference][metric] - v for metric, v in scores[name].items()}
         paired.append({"reference": reference, "alternative": name, **_intervals(delta)})
-    columns = ["reference", "alternative", *_intervals(scores["rbf"])]
+    columns = ["reference", "alternative", *_intervals(next(iter(scores.values())))]
     pd.DataFrame(paired, columns=columns).to_csv(out / "paired.csv", index=False)
