@@ -45,7 +45,7 @@ figures and tables to `results/notebooks/`. To use other folders, set `FMA_META`
 
 | Notebook | What it covers |
 |---|---|
-| `01_explore_data.ipynb` | files, split, artists per genre, other labels (sub-genres, listens, dates, Echonest), the 518 features, correlation and graphical lasso, PCA and t-SNE, waveforms and spectrograms |
+| `01_explore_data.ipynb` | listen to clips and look at their waveforms and spectrograms (by genre, artist or track id), files, split, artists per genre, other labels (sub-genres, listens, dates, Echonest), the 518 features, correlation and graphical lasso, PCA and t-SNE |
 | `02_baselines.ipynb` | floors, L1 logistic regression path, ridge, RBF and polynomial SVM, random features and a double-descent curve, MLP, confusion matrices, artist-level bootstrap CIs, feature-set ablation, group permutation importance |
 | `03_artist_leakage_and_other_labels.ipynb` | random vs artist-grouped CV (leakage gap), artist probes, erasing artist directions by projection, mixed-model variance shares, other targets (sub-genre, listens, year, Echonest) |
 | `04_cnn_and_sequence_models.ipynb` (GPU) | short-chunk CNN on log-mels, CRNN (CNN + GRU) and a small transformer over 10 chunks, chunk-shuffle order test, Grad-CAM and band occlusion, saved embeddings, optional per-genre HMMs |
