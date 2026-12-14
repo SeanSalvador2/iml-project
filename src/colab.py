@@ -8,7 +8,8 @@ Called from the first cell of each notebook when it runs on Colab:
 What it does:
   1. Installs the few packages Colab does not have.
   2. Optionally mounts Google Drive and keeps the downloaded zips there (Drive/MyDrive/fma_cache), so the
-     342 MiB metadata zip and the 7.2 GiB audio zip are downloaded once, not every session.
+     342 MiB metadata zip and the 7.2 GiB audio zip are downloaded once, not every session. You can also put
+     fma_metadata.zip and fma_small.zip in that folder yourself; they are checked and used as they are.
   3. Unzips into the repo's data/ folder on the Colab machine (fast local disk), which is where the
      notebooks look by default.
   4. Points results/ at Drive (Drive/MyDrive/iml-results) so figures and checkpoints survive a reset.
@@ -29,6 +30,7 @@ import os
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 import zipfile
 
@@ -64,9 +66,20 @@ def download(name, cache_dir):
     dest, ok = os.path.join(cache_dir, name), os.path.join(cache_dir, name + ".ok")
     if os.path.exists(ok):
         return dest
+    if os.path.exists(dest):                # maybe you put the zip there by hand: check it before downloading
+        print(f"  checking {name} ...", flush=True)
+        if _sha1(dest) == FILES[name]:
+            open(ok, "w").close()
+            return dest
     have = os.path.getsize(dest) if os.path.exists(dest) else 0
     req = urllib.request.Request(f"{BASE}/{name}", headers={"Range": f"bytes={have}-"} if have else {})
-    with urllib.request.urlopen(req) as r:
+    try:
+        r = urllib.request.urlopen(req)
+    except urllib.error.HTTPError as e:
+        if e.code != 416:
+            raise
+        have, r = 0, urllib.request.urlopen(f"{BASE}/{name}")   # local file is not a prefix of the real one
+    with r:
         if have and r.status != 206:      # server ignored the range: start over
             have = 0
         total = have + int(r.headers.get("Content-Length", 0))

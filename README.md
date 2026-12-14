@@ -56,7 +56,7 @@ Each notebook's Setup cell gets only what it needs:
 | 01 | `"sample"` | `False` | metadata + audio zip, then 25 clips per genre unzipped | about a minute |
 | 04, 05, 07 | `None` | `True` | audio zip, then all spectrograms are made once (about an hour) and saved to Drive | copy 2.6 GB from Drive, a few minutes |
 
-Download speed from the FMA server varies; expect roughly 5 to 20 minutes for the 7.2 GiB zip. Use a GPU runtime
+Download speed from the FMA server varies; expect roughly 5 to 20 minutes for the 7.2 GiB zip. You can also download `fma_metadata.zip` and `fma_small.zip` yourself (links in the FMA repo's README) and put them in `My Drive/fma_cache` (or in `data/` for `scripts/download_data.sh`): they are checksum-checked and used without downloading again. Use a GPU runtime
 (Runtime > Change runtime type) for 04, 05 and 07. Free Colab gives about 12 GB of RAM, about 100 GB of disk, and
 disconnects after about 90 minutes idle or 12 hours total, so save results to Drive.
 
