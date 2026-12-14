@@ -9,27 +9,20 @@ Data: FMA (github.com/mdeff/fma), `fma_small` (8 balanced genres, 8,000 x 30 s c
 - **Supplement/appendix:** encouraged, any length, AI allowed (figures, tables, derivations, code details).
 - Submission channel isn't stated in the slides (proposal went to Gradescope; check Canvas / Ed).
 
-## Quick start on Yale's Bouchet cluster
-You only need two things: the data in `data/`, and a Jupyter session. The Slurm scripts are optional.
+## Quick start
 ```bash
 git clone -b sean-salvador https://github.com/SeanSalvador2/iml-project.git && cd iml-project
-bash scripts/setup_bouchet.sh                      # once: conda env "iml", visible in OnDemand Jupyter
-bash scripts/download_data.sh data --audio         # metadata 342 MiB + fma_small 7.2 GiB, sha1-checked
-sbatch slurm/make_mels.sbatch                      # once: log-mels for notebooks 04 to 07 (CPU job)
+module load miniconda                                # on Yale's Bouchet; skip on a laptop
+conda create -y -n iml python=3.11 notebook jupyterlab && conda activate iml
+pip install -r requirements.txt
+ycrc_conda_env.sh update                             # Bouchet only: shows "iml" in OnDemand Jupyter
+bash scripts/download_data.sh data --audio           # metadata 342 MiB + fma_small 7.2 GiB, sha1-checked
+python src/make_melspecs.py --meta-dir data/fma_metadata --audio-dir data/fma_small --out data/mels --workers 8
 ```
-Then open https://ood-bouchet.ycrc.yale.edu (a course account uses its own `<courseid>.ycrc.yale.edu`), start
-**Jupyter**, pick the `iml` environment, and set the partition:
-- notebooks 01 to 03: `day` (course account: `education`), 8 CPUs, 32 GiB, no GPU
-- notebooks 04 to 07: `gpu` or `gpu_devel` (course account: `education_gpu`) with 1 GPU, 8 CPUs, 48 GiB
-
-No paths to set: the notebooks look in the repo's `data/` folder by default and write to `results/notebooks/`.
-Point them elsewhere with the `FMA_META`, `FMA_AUDIO`, `FMA_MELS` and `RESULTS` environment variables.
-
-**When to use `sbatch` instead:** a run longer than your Jupyter session (course OnDemand sessions stop at 6 hours),
-or several seeds overnight. `slurm/run_notebook.sbatch` runs any notebook headless and saves it with outputs;
-`run_baselines.sbatch` and `run_cnn.sbatch` run the plain scripts in `src/`.
-Bouchet GPU partitions never give a GPU unless you ask with `--gpus=1`. Keep data in home or project storage,
-not scratch (scratch files are deleted after 30 days).
+The last line builds the log-mel spectrograms once (about 2.6 GB) for notebooks 04 to 07; run it in a terminal
+inside your Jupyter session. Then open the notebooks in Jupyter. On Bouchet: https://ood-bouchet.ycrc.yale.edu,
+start Jupyter with the `iml` environment, partition `day` with no GPU for notebooks 01 to 03 and partition `gpu`
+with 1 GPU for 04 to 07 (a course account uses `education` and `education_gpu`).
 
 Every script was smoke-tested end to end on synthetic data in the exact FMA file format (`src/make_synthetic.py`). **No real FMA numbers have been produced yet**: the FMA download host is not reachable from the environment where this was built, so the first real run happens on the cluster.
 
@@ -43,16 +36,12 @@ Every script was smoke-tested end to end on synthetic data in the exact FMA file
 | `src/make_synthetic.py` | Fake FMA-format metadata (and optional mp3s) for smoke tests; numbers on it mean nothing |
 | `src/make_melspecs.py` | mp3 -> log-mel (sr 22050, n_fft 2048, hop 512, 128 mels, 128 x 1292), skips the 6 known-bad clips |
 | `src/cnn.py` | Short-chunk CNN (5 conv blocks), random 3 s crops + SpecAugment, clip-level averaging over crops, Grad-CAM frequency profiles per genre |
-| `scripts/setup_bouchet.sh` | One-time conda env setup on Bouchet, registered for OnDemand Jupyter |
-| `slurm/*.sbatch` | Optional Bouchet jobs: build log-mels, run a notebook headless, script versions of baselines and CNN |
 
 ## Notebooks (`notebooks/`)
-Teaching-style starter notebooks that reuse `src/`. Paths come from environment variables, so the same notebooks run on the cluster:
-```bash
-export FMA_META=$PWD/data/fma_metadata FMA_AUDIO=$PWD/data/fma_small FMA_MELS=$PWD/data/mels RESULTS=$PWD/results/notebooks
-cd notebooks && jupyter lab        # or: jupyter nbconvert --to notebook --execute --inplace 01_explore_data.ipynb
-```
-`QUICK=1` shrinks every grid and epoch count for a smoke test. Figures and tables go to `$RESULTS/figures` and `$RESULTS/tables`.
+Teaching-style starter notebooks that reuse `src/`. They read the data from the repo's `data/` folder and write
+figures and tables to `results/notebooks/`. To use other folders, set `FMA_META`, `FMA_AUDIO`, `FMA_MELS` and
+`RESULTS` before starting Jupyter.
+`QUICK=1` shrinks every grid and epoch count for a smoke test.
 
 | Notebook | What it covers |
 |---|---|
@@ -60,6 +49,9 @@ cd notebooks && jupyter lab        # or: jupyter nbconvert --to notebook --execu
 | `02_baselines.ipynb` | floors, L1 logistic regression path, ridge, RBF and polynomial SVM, random features and a double-descent curve, MLP, confusion matrices, artist-level bootstrap CIs, feature-set ablation, group permutation importance |
 | `03_artist_leakage_and_other_labels.ipynb` | random vs artist-grouped CV (leakage gap), artist probes, erasing artist directions by projection, mixed-model variance shares, other targets (sub-genre, listens, year, Echonest) |
 | `04_cnn_and_sequence_models.ipynb` (GPU) | short-chunk CNN on log-mels, CRNN (CNN + GRU) and a small transformer over 10 chunks, chunk-shuffle order test, Grad-CAM and band occlusion, saved embeddings, optional per-genre HMMs |
+| `05_vae.ipynb` (GPU) | convolutional VAE on 3 s crops, ELBO, latent PCA, genre and artist probes on the codes, interpolation between genres, held-out-genre novelty score, Griffin-Lim audio |
+| `06_trust_and_stats.ipynb` | calibration and temperature scaling, conformal prediction sets (LAC, APS), FGSM and PGD robustness, likelihood-ratio tests vs artist bootstrap, Poisson and negative-binomial GLMs for listens with splines |
+| `07_diffusion_optional.ipynb` (GPU, optional) | small class-conditional DDPM with classifier-free guidance on 64 x 64 crops, scored by the notebook 04 CNN |
 
 All notebooks were run top to bottom on fake data in the FMA file format (`python src/make_synthetic.py data/fake_meta --n 800 --audio-dir data/fake_audio`), not yet on real FMA.
 
