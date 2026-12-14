@@ -130,7 +130,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--meta-dir", type=Path, default=Path("data/fma_metadata"))
     parser.add_argument("--archive", type=Path, default=Path("data/fma_small.zip"))
-    parser.add_argument("--out", type=Path, default=Path("data/light_mels"))
+    parser.add_argument("--out", type=Path, default=Path("data/course_mels"))
     parser.add_argument("--workers", type=int, default=3)
     args = parser.parse_args()
     build(args.meta_dir, args.archive, args.out, args.workers)

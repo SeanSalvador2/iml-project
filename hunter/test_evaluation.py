@@ -20,7 +20,7 @@ class EvaluationTest(unittest.TestCase):
             "genre": ["rock", "folk", "rock", "folk", "rock", "pop"],
         }, index=[30, 20, 40, 50, 60, 10])
         self.pred = {"rbf": np.array(["rock", "rock", "folk", "folk", "rock", "folk"]),
-                     "poly": np.array(["folk", "folk", "rock", "folk", "rock", "pop"])}
+                     "combined": np.array(["folk", "folk", "rock", "folk", "rock", "pop"])}
 
     def test_track_order_counts_and_rates(self):
         evaluate(self.test, self.pred, self.labels, self.out, draws=50)
@@ -56,13 +56,13 @@ class EvaluationTest(unittest.TestCase):
             scores = {name: np.array([scorer(truth[i], p[i]) for i in indices])
                       for name, p in self.pred.items()}
             for actual, expected in [(metrics.loc["rbf"], scores["rbf"]),
-                                     (paired, scores["rbf"] - scores["poly"])]:
+                                     (paired, scores["rbf"] - scores["combined"])]:
                 self.assertAlmostEqual(actual[metric], expected[0])
                 np.testing.assert_allclose(actual[[metric + "_lo", metric + "_hi"]].astype(float),
                                            np.percentile(expected[1:], [2.5, 97.5]), atol=1e-12)
 
     def test_reject_unknown_predictions_and_duplicate_tracks(self):
-        self.pred["poly"][0] = "bad"
+        self.pred["combined"][0] = "bad"
         with self.assertRaisesRegex(ValueError, "genre"):
             evaluate(self.test, self.pred, self.labels, self.out)
         with self.assertRaisesRegex(ValueError, "track ID"):

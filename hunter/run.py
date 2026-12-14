@@ -61,46 +61,62 @@ def script(name, *args, threads=1):
     subprocess.run([sys.executable, HERE / (name + ".py"), *args], env=env, check=True)
 
 
-def replay(out):
-    """Only the recorded predictions and metadata are needed to recompute test statistics."""
-    import pandas as pd
-    from compare import audit
+def score(data, plot_data, out):
     from evaluation import evaluate
+    from figures import draw
+    models = ["l1", "rbf", "cnn_svm", "combined"]
+    predictions = {name: data[name].to_numpy() for name in models}
+    evaluate(data, predictions, sorted(data.genre.unique()), out,
+             contrasts=[("combined", "rbf"), ("combined", "cnn_svm"), ("rbf", "l1")])
+    draw(plot_data, out)
+    print((out / "metrics.csv").read_text())
 
-    ref = HERE / "reference"
-    table = pd.read_csv(ref / "test/predictions.csv", index_col="track_id")
-    predictions = {k: table[k].to_numpy() for k in table.columns if k not in ("artist_id", "genre")}
-    evaluate(table, predictions, sorted(table.genre.unique()), out / "test")
-    audit(table, predictions, out / "test")
-    script("figures", "--root", ref, "--test", out / "test", "--out", out / "figures")
+
+def summarize(meta, root):
+    """Join on IDs and require the same test tracks for every method."""
+    import pandas as pd
+    from dataset import small_tracks
+    tracks = small_tracks(meta)
+    test = tracks.loc[tracks.split == "test", ["artist_id", "genre"]]
+    for folder in ("l1", "kernels"):
+        pred = pd.read_csv(root / folder / "predictions.csv", index_col="track_id")
+        if not pred.index.is_unique or not pred.index.sort_values().equals(test.index.sort_values()):
+            raise ValueError(f"Test IDs do not match in {folder}")
+        test = test.join(pred)
+    tables = root / "tables"
+    tables.mkdir(parents=True, exist_ok=True)
+    for name in ("l1/path", "l1/refit", "l1/importance", "l1/top_coefficients",
+                 "kernels/kernel_grid", "cnn/history"):
+        source = root / (name + ".csv")
+        (tables / source.name).write_bytes(source.read_bytes())
+    score(test, tables, tables)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    modes = p.add_mutually_exclusive_group()
-    modes.add_argument("--replay", action="store_true", help="No training or FMA download")
-    modes.add_argument("--features-only", action="store_true", help="Skip all audio steps")
     p.add_argument("--data", type=Path, default=REPO / "data")
-    p.add_argument("--download", action="store_true", help="Fetch missing archives from FMA")
-    p.add_argument("--out", type=Path)
+    p.add_argument("--download", action="store_true", help="Fetch missing official archives")
+    p.add_argument("--workers", type=int, default=4, help="Parallel audio decoders")
+    p.add_argument("--replay", action="store_true", help="Recalculate tables and figure without fitting")
+    p.add_argument("--rescore", action="store_true", help="Evaluate local fits without retraining")
     args = p.parse_args()
-    suffix = "_replay" if args.replay else ("_features" if args.features_only else "")
-    out = args.out or REPO / "results" / ("hunter" + suffix)
+    root = REPO / "results/course"
     if args.replay:
-        replay(out)
+        import pandas as pd
+        saved = HERE / "reference"
+        data = pd.read_csv(saved / "predictions.csv", index_col="track_id")
+        score(data, saved, REPO / "results/course_replay")
         return
     meta = metadata(args.data, args.download)
-    audio = []
-    if not args.features_only:
+    if not args.rescore:
         raw = archive(args.data, "fma_small.zip", args.download)
-        mels = args.data / "light_mels"
-        script("audio", "--meta-dir", meta, "--archive", raw, "--out", mels, "--workers", "5")
-        script("spectrogram", "--meta-dir", meta, "--mels", mels, "--out", out / "cnn", "--threads", "5")
-        audio = ["--audio"]
-    script("kernels", "--meta-dir", meta, "--out", out / "kernels", threads=3)
-    script("logistic", "--meta-dir", meta, "--out", out / "l1", threads=2)
-    script("compare", "--meta-dir", meta, "--root", out, "--out", out / "test", *audio)
-    script("figures", "--root", out, "--test", out / "test", "--out", out / "figures")
+        mels = args.data / "course_mels"
+        script("audio", "--meta-dir", meta, "--archive", raw, "--out", mels,
+               "--workers", str(args.workers))
+        script("spectrogram", "--meta-dir", meta, "--mels", mels, "--out", root / "cnn")
+        script("logistic", "--meta-dir", meta, "--out", root / "l1", threads=2)
+        script("kernels", "--meta-dir", meta, "--cnn", root / "cnn", "--out", root / "kernels")
+    summarize(meta, root)
 
 
 if __name__ == "__main__":

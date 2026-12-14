@@ -1,4 +1,4 @@
-"""Compact, CPU-capable CNN for complete tracks in the lightweight log-mel cache."""
+"""Train a small CNN on FMA and export representations for two separate SVM fits."""
 import argparse
 from copy import deepcopy
 from hashlib import sha256
@@ -12,6 +12,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from dataset import SPLITS, small_tracks
+from fma_data import BAD_SMALL
 
 CROP = 100
 BATCH = 64
@@ -41,6 +42,8 @@ class ClipNet(nn.Module):
 def read_cache(mels, tracks):
     # Check the cache against original metadata, including every exclusion.
     skipped = pd.read_csv(mels / "skipped.csv", index_col="track_id")
+    if set(skipped.index) != set(BAD_SMALL):
+        raise ValueError("All models must exclude only the six known bad clips. Inspect skipped.csv.")
     if not skipped.index.is_unique or not skipped.split.equals(tracks.loc[skipped.index, "split"]):
         raise ValueError("Invalid skipped IDs or split")
     kept = tracks.drop(skipped.index)
@@ -136,23 +139,6 @@ def train(x, y, classes, epochs, horizon, seed, validation=None):
     return model, mean, std, pd.DataFrame(history)
 
 
-def occlusion(model, x, labels, classes, mean, std):
-    """Validation sensitivity when eight consecutive mel bands are set to the training mean."""
-    def correct(batch):
-        p, _ = infer(model, batch, mean, std)
-        return classes[p.argmax(1)] == labels
-
-    base = correct(x)
-    rows = []
-    for start in range(0, x.size(1), 8):
-        masked = x.clone()
-        masked[:, start:start + 8] = mean
-        delta = base.astype(float) - correct(masked)
-        rows.append(dict(first_bin=start, accuracy_drop=delta.mean(),
-                         **{g: delta[labels == g].mean() for g in classes}))
-    return pd.DataFrame(rows)
-
-
 def run(data, out, epochs=24, seed=3650):
     out.mkdir(parents=True, exist_ok=True)
     duplicate_report(data).to_csv(out / "duplicates.csv", index=False)
@@ -165,30 +151,27 @@ def run(data, out, epochs=24, seed=3650):
     best = int(hist.loc[hist.val_acc.idxmax(), "epoch"])
     hist["selected"] = hist.epoch == best
     hist.to_csv(out / "history.csv", index=False)
-    occlusion(model, v, val.genre.to_numpy(), classes, mean, std).to_csv(
-        out / "occlusion.csv", index=False)
+    # The validation SVM must never see a CNN trained on validation labels.
     dev = pd.concat([labels, val])
+    np.savez(out / "selection.npz", track_id=dev.index.to_numpy(),
+             embedding=np.vstack([infer(model, batch, mean, std)[1] for batch in (x, v)]))
     model, mean, std, refit = train(torch.cat((x, v)), encode(dev.genre), classes, best, epochs, seed)
     refit.to_csv(out / "refit.csv", index=False)
     torch.save(dict(weights=model.state_dict(), classes=classes.tolist(), mean=mean, std=std,
                     seed=seed, epochs=best, horizon=epochs), out / "clipnet.pt")
-    p, embeddings = infer(model, t, mean, std)
-    pd.DataFrame(p, index=test.index, columns=classes).to_csv(out / "probabilities.csv")
-    pd.DataFrame({"cnn": classes[p.argmax(1)]}, index=test.index).to_csv(out / "predictions.csv")
-    # These are fitted features, not out-of-fold predictions. Never re-split them.
-    np.savez(out / "embeddings.npz", track_id=dev.index.append(test.index).to_numpy(),
-             embedding=np.vstack([infer(model, batch, mean, std)[1]
-                                  for batch in (x, v)] + [embeddings]))
+    # Refit from scratch on train + validation only after choosing the epoch.
+    np.savez(out / "refit.npz", track_id=dev.index.append(test.index).to_numpy(),
+             embedding=np.vstack([infer(model, batch, mean, std)[1] for batch in (x, v, t)]))
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("--meta-dir", type=Path, default=Path("data/fma_metadata"))
-    p.add_argument("--mels", type=Path, default=Path("data/light_mels"))
-    p.add_argument("--out", type=Path, default=Path("results/hunter/cnn"))
+    p.add_argument("--mels", type=Path, default=Path("data/course_mels"))
+    p.add_argument("--out", type=Path, default=Path("results/course/cnn"))
     p.add_argument("--epochs", type=int, default=24)
     p.add_argument("--seed", type=int, default=3650)
-    p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--threads", type=int, default=5)
     args = p.parse_args()
     torch.set_num_threads(args.threads)
     args.out.mkdir(parents=True, exist_ok=True)

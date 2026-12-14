@@ -8,7 +8,4 @@ packaging==26.4
 soundfile==0.14.0
 torch==2.10.0
 
-# Frozen audio feature extraction and local classifier serialization
-onnxruntime==1.24.4
 joblib==1.5.3
-threadpoolctl==3.6.0

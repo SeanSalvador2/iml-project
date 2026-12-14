@@ -46,7 +46,7 @@ def evaluate(test, predictions, labels, out, *, draws=5000, seed=3650, contrasts
     Resample artists uniformly with replacement, carrying along all their
     tracks. Scores remain track-weighted. Shared draws give paired intervals
     conditional on the fitted models. Each contrast is (reference, alternative).
-    The original experiment defaults to the RBF comparisons.
+    Without explicit contrasts the descriptor RBF is the reference.
     """
     if test.empty or test.index.hasnans or not test.index.is_unique:
         raise ValueError("Expected one test row per track ID")
@@ -58,8 +58,6 @@ def evaluate(test, predictions, labels, out, *, draws=5000, seed=3650, contrasts
         if "rbf" not in predictions:
             raise ValueError("Include rbf or provide explicit contrasts")
         contrasts = [("rbf", name) for name in predictions if name != "rbf"]
-        if "hybrid" in predictions and "matched" in predictions:
-            contrasts.append(("hybrid", "matched"))
     if any(a not in predictions or b not in predictions for a, b in contrasts):
         raise ValueError("Unknown model in requested contrast")
 

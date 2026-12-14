@@ -8,7 +8,8 @@ from scipy.special import log_softmax
 from sklearn.metrics import f1_score
 from sklearn.preprocessing import StandardScaler
 
-from dataset import FEATURE_GROUPS, load
+from dataset import FEATURE_GROUPS, load, validate
+from fma_data import BAD_SMALL
 
 
 def fit_l1(X, y, C, initial=None, tol=1e-6, max_iter=10000):
@@ -83,7 +84,7 @@ def export_coefficients(coefs, out):
         "genre", kind="stable").to_csv(out / "top_coefficients.csv", index=False)
 
 
-def run(tracks, features, out, grid=np.logspace(-3, 0.5, 14)):
+def run(tracks, features, out, grid=np.logspace(-3, 0, 9)):
     out.mkdir(parents=True, exist_ok=True)
     train, val, test = (tracks.split == split for split in ("training", "validation", "test"))
     labels = np.unique(tracks.loc[train, "genre"])
@@ -95,8 +96,10 @@ def run(tracks, features, out, grid=np.logspace(-3, 0.5, 14)):
     y = targets(train)
     truth = tracks.loc[val, "genre"].to_numpy()
     path, w = [], None
+    fitted = []
     for C in sorted(grid):
         w, info = fit_l1(X, y, C, initial=w)
+        fitted.append(w)
         pred = labels[(V @ w).argmax(axis=1)]
         path.append(dict(C=C, val_acc=np.mean(pred == truth),
                          val_macro_f1=f1_score(truth, pred, average="macro"), **info))
@@ -106,6 +109,22 @@ def run(tracks, features, out, grid=np.logspace(-3, 0.5, 14)):
     best = path.val_acc.idxmax()  # Smallest C in an accuracy tie.
     path["selected"] = path.index == best
     path.to_csv(out / "path.csv", index=False)
+    # Keep all columns within a family together when shuffling validation tracks.
+    w_val = fitted[best]
+    base = np.mean(labels[(V @ w_val).argmax(1)] == truth)
+    groups = np.array([FEATURE_GROUPS[col[0]] for col in features.columns] + [None], dtype=object)
+    rng = np.random.default_rng(3650)
+    order = [rng.permutation(len(V)) for _ in range(20)]
+    importance = []
+    for family in sorted(set(groups[:-1])):
+        mask = groups == family
+        drops = []
+        for perm in order:
+            shuffled = V.copy()
+            shuffled[:, mask] = V[perm][:, mask]
+            drops.append(base - np.mean(labels[(shuffled @ w_val).argmax(1)] == truth))
+        importance.append(dict(family=family, columns=mask.sum(), accuracy_drop=np.mean(drops)))
+    pd.DataFrame(importance).to_csv(out / "importance.csv", index=False)
 
     C = path.loc[best, "C"]
     X, T = design(features, train | val, test)
@@ -126,4 +145,7 @@ if __name__ == "__main__":
     parser.add_argument("--meta-dir", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
-    run(*load(args.meta_dir), args.out)
+    tracks, features = load(args.meta_dir)
+    tracks = tracks.drop(index=BAD_SMALL, errors="ignore")
+    validate(tracks)
+    run(tracks, features.loc[tracks.index], args.out)

@@ -49,6 +49,6 @@ class TestL1(unittest.TestCase):
             features.loc[tracks.split == "test"] *= 1000
             tracks.loc[tracks.split == "test", "genre"] = "unseen"
             run(tracks, features, b, [2, 0.01])
-            for file in ("path.csv", "refit.csv", "coefficients.csv"):
+            for file in ("path.csv", "refit.csv", "coefficients.csv", "importance.csv"):
                 self.assertEqual((a / file).read_bytes(), (b / file).read_bytes())
             self.assertEqual(pd.read_csv(a / "predictions.csv").track_id.tolist(), list(range(45, 51)))
