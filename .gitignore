@@ -1,0 +1,17 @@
+# data and large outputs stay on the cluster
+data/
+results/*
+!results/.gitkeep
+logs/
+*.npy
+*.npz
+*.pt
+*.mp3
+*.zip
+*.tgz
+# python / jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+*.executed.ipynb
+.env
