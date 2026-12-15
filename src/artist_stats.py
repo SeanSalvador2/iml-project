@@ -93,3 +93,86 @@ def knn_same_genre(Xq, yq, aq, Xref, yref, aref, k=10, exclude_same_artist=False
             cand = cand[aref[cand] != aq[i]]
         out[i] = np.mean(yref[cand[:k]] == yq[i])
     return out
+
+
+# ---------------------------------------------------------------- grouped cross-validation ----------
+def oof_scores(make_model, X, y, groups, n_splits=5, repeats=1, seed=0):
+    """Out-of-fold class scores for every clip.
+    `groups` decides what must stay together in one fold: artist ids (honest), album ids, or np.arange(n)
+    (every clip alone = an ordinary random split, which lets same-artist clips sit on both sides).
+    Standardization is fit inside each training fold, so no information from the held-out fold leaks in.
+    Returns S (repeats, n, classes), fold (repeats, n), classes."""
+    from sklearn.model_selection import StratifiedGroupKFold
+    classes = np.unique(y)
+    S = np.zeros((repeats, len(y), len(classes))); fold = np.zeros((repeats, len(y)), int)
+    for r in range(repeats):
+        cv = StratifiedGroupKFold(n_splits, shuffle=True, random_state=seed + r)
+        for k, (tr_i, te_i) in enumerate(cv.split(X, y, groups)):
+            mu, sd = X[tr_i].mean(0), X[tr_i].std(0) + 1e-9
+            m = make_model().fit((X[tr_i] - mu) / sd, y[tr_i])
+            Xt = (X[te_i] - mu) / sd
+            S[r, te_i] = m.predict_proba(Xt) if hasattr(m, "predict_proba") else m.decision_function(Xt)
+            fold[r, te_i] = k
+    return S, fold, classes
+
+
+def softmax(S, T=1.0):
+    Z = S / T
+    Z = Z - Z.max(1, keepdims=True)
+    P = np.exp(Z)
+    return P / P.sum(1, keepdims=True)
+
+
+def fit_temperature(S, y_idx, log_scores=False):
+    """Temperature T minimizing the negative log-likelihood of softmax(S / T) (temperature scaling).
+    For probability outputs pass log_scores=True so S is turned into log-probabilities first."""
+    from scipy.optimize import minimize_scalar
+    L = np.log(np.clip(S, 1e-12, 1)) if log_scores else S
+    nll = lambda logT: -np.log(softmax(L, np.exp(logT))[np.arange(len(y_idx)), y_idx] + 1e-12).mean()
+    return float(np.exp(minimize_scalar(nll, bounds=(-4, 4), method="bounded").x))
+
+
+def ece(P, y_idx, n_bins=10):
+    """Expected calibration error: average |confidence - accuracy| over confidence bins, weighted by bin size."""
+    conf, pred = P.max(1), P.argmax(1)
+    bins = np.minimum((conf * n_bins).astype(int), n_bins - 1)
+    return sum(np.abs(conf[bins == b].mean() - (pred[bins == b] == y_idx[bins == b]).mean()) * (bins == b).mean()
+               for b in range(n_bins) if (bins == b).any())
+
+
+def fit_betabinom(k, n):
+    """Beta-binomial model for per-artist correct counts (k correct out of n clips per artist).
+    Each artist has its own accuracy drawn from a Beta with mean mu and within-artist correlation rho.
+    mu estimates the accuracy on a NEW artist (each artist counts once, not each clip). The likelihood-ratio test
+    compares with the plain binomial (rho = 0, clips independent); rho = 0 is on the boundary, so the p-value uses
+    a 50:50 mixture of a point mass at 0 and chi-square(1)."""
+    from scipy.special import betaln
+    from scipy.optimize import minimize
+    from scipy.stats import chi2
+    k, n = np.asarray(k, float), np.asarray(n, float)
+
+    def nll(t):
+        mu, rho = 1 / (1 + np.exp(-t[0])), 1 / (1 + np.exp(-t[1]))
+        a, b = mu * (1 - rho) / rho, (1 - mu) * (1 - rho) / rho
+        return -(betaln(k + a, n - k + b) - betaln(a, b)).sum()
+    r = minimize(nll, [0.0, -1.0], method="Nelder-Mead")
+    mu, rho = 1 / (1 + np.exp(-r.x))
+    p = k.sum() / n.sum()
+    ll_binom = (k * np.log(p) + (n - k) * np.log(1 - p)).sum()      # binomial coefficients cancel in the ratio
+    lrt = max(0.0, 2 * (-r.fun - ll_binom))
+    return dict(new_artist_accuracy=mu, clip_accuracy=p, rho=rho, lrt=lrt, p_value=0.5 * chi2.sf(lrt, 1))
+
+
+def conformal_sets(P_cal, y_cal, art_cal, P_new, alpha=0.10):
+    """Split-conformal prediction sets calibrated ACROSS ARTISTS.
+    Score = 1 - probability of the true genre. Clips are not exchangeable (one artist's clips move together),
+    artists are, so every calibration artist gets total weight 1. Returns a boolean matrix (clip x genre)."""
+    s = 1 - P_cal[np.arange(len(y_cal)), y_cal]
+    art = pd.Series(np.asarray(art_cal))
+    w = 1 / art.map(art.value_counts()).values
+    G = art.nunique()
+    q_level = min(1.0, (1 - alpha) * (G + 1) / G)
+    o = np.argsort(s)
+    cw = np.cumsum(w[o]) / w.sum()
+    q = s[o][min(np.searchsorted(cw, q_level), len(s) - 1)]
+    return P_new >= 1 - q
