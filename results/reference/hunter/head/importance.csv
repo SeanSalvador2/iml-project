@@ -1,0 +1,6 @@
+family,columns,accuracy_drop
+energy / rhythm,14,0.031249999999999955
+harmony (chroma),252,0.07274999999999995
+harmony (tonnetz),42,0.054874999999999965
+spectral shape,70,0.20743749999999994
+timbre (MFCC),140,0.25887499999999997

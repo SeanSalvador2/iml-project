@@ -2,6 +2,7 @@
 data/
 results/*
 !results/.gitkeep
+!results/reference/
 logs/
 *.npy
 *.npz

@@ -60,6 +60,39 @@ def paired_diff(correct_a, correct_b, groups, n_boot=5000, seed=0):
     return d.sum() / m.sum(), np.percentile(bs, [2.5, 97.5])
 
 
+def artist_bootstrap(correct, groups, n_boot=5000, seed=0, level=0.95):
+    """Accuracy with a percentile interval that resamples whole artists (keeps every clip of a drawn artist).
+    Returns (accuracy, lo, hi, bootstrap standard deviation)."""
+    g = pd.DataFrame(dict(c=np.asarray(correct, float), a=np.asarray(groups))).groupby("a").c
+    k, m = g.sum().values, g.size().values
+    rng = np.random.default_rng(seed)
+    pick = rng.integers(0, len(k), (n_boot, len(k)))
+    bs = k[pick].sum(1) / m[pick].sum(1)
+    lo, hi = np.percentile(bs, [50 * (1 - level), 100 - 50 * (1 - level)])
+    return k.sum() / m.sum(), lo, hi, bs.std()
+
+
+def artist_average(correct, groups):
+    """Accuracy where every artist counts once: average the per-artist accuracies.
+    An artist with 91 clips then weighs the same as an artist with 1 clip."""
+    return pd.Series(np.asarray(correct, float)).groupby(np.asarray(groups)).mean().mean()
+
+
+def leave_one_artist_out(correct, groups):
+    """For each artist: accuracy of the split with that artist removed, minus the accuracy with everyone in.
+    Large values mean one artist moves the headline number by that much on its own (a jackknife by artist)."""
+    correct, groups = np.asarray(correct, float), np.asarray(groups)
+    g = pd.DataFrame(dict(c=correct, a=groups)).groupby("a").c
+    k, m = g.sum(), g.size()
+    return ((k.sum() - k) / (m.sum() - m) - k.sum() / m.sum()).sort_values()
+
+
+def planned_se(p, rho, clips_per_artist, n_clips):
+    """Standard error a test set WOULD have with n_clips spread evenly, clips_per_artist each, if two clips of one
+    artist are right or wrong together with correlation rho (Kish's design effect 1 + (m - 1) rho)."""
+    return np.sqrt(p * (1 - p) / n_clips * (1 + (clips_per_artist - 1) * rho))
+
+
 def variance_shares(X, genre, artist):
     """For each column of X: share of its variance between genres, and between artists within a genre.
     Nested one-way ANOVA: total = between-genre + between-artist-within-genre + within-artist.

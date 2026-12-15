@@ -41,6 +41,7 @@ does nothing.
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/05_vae.ipynb) `05_vae`
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/06_trust_and_stats.ipynb) `06_trust_and_stats`
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/07_diffusion_optional.ipynb) `07_diffusion_optional`
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/09_test_set_autopsy.ipynb) `09_test_set_autopsy`
 
 **One-time steps (the repo is private):**
 1. The first time a badge opens, Colab asks to connect to GitHub. Allow it and tick "include private repos".
@@ -72,7 +73,8 @@ disconnects after about 90 minutes idle or 12 hours total, so save results to Dr
 | `src/colab.py` | Colab setup: installs what is missing, downloads to Drive once with sha1 check, unzips, makes spectrograms once |
 | `src/listen.py` | Play clips and plot waveform, log-mel, chroma and MFCC (notebook 01) |
 | `src/nb_common.py` | Shared notebook helpers: config from env vars, metadata loading, confusion plots, artist-level bootstrap |
-| `src/artist_stats.py` | Artist-aware statistics: split composition and effective number of artists, naive vs cluster-robust (artist-level) standard errors, design effect, paired artist-bootstrap differences, genre vs artist variance shares, nearest-neighbour checks, grouped out-of-fold scores, temperature scaling and ECE, beta-binomial fit, artist-weighted conformal sets |
+| `results/reference/hunter/` | Hunter's saved real results (test-set predictions of 11 models, audits), copied from his branch for notebook 09; see the README there |
+| `src/artist_stats.py` | Artist-aware statistics: split composition and effective number of artists, naive vs cluster-robust (artist-level) standard errors, design effect, artist bootstrap, leave-one-artist-out, paired artist-bootstrap differences, genre vs artist variance shares, nearest-neighbour checks, grouped out-of-fold scores, temperature scaling and ECE, beta-binomial fit, artist-weighted conformal sets |
 | `src/make_synthetic.py` | Fake FMA-format metadata (and optional mp3s) for smoke tests; numbers on it mean nothing |
 | `src/make_melspecs.py` | mp3 -> log-mel (sr 22050, n_fft 2048, hop 512, 128 mels, 128 x 1292), skips the 6 known-bad clips |
 | `src/cnn.py` | Short-chunk CNN (5 conv blocks), random 3 s crops + SpecAugment, clip-level averaging over crops, Grad-CAM frequency profiles per genre |
@@ -95,6 +97,7 @@ figures and tables to `results/notebooks/`. To use other folders, set `FMA_META`
 | `05_vae.ipynb` (GPU) | convolutional VAE on 3 s crops, ELBO, latent PCA, genre and artist probes on the codes, interpolation between genres, held-out-genre novelty score, Griffin-Lim audio |
 | `06_trust_and_stats.ipynb` | calibration and temperature scaling, conformal prediction sets (LAC, APS), FGSM and PGD robustness, likelihood-ratio tests vs artist bootstrap, Poisson and negative-binomial GLMs for listens with splines |
 | `07_diffusion_optional.ipynb` (GPU, optional) | small class-conditional DDPM with classifier-free guidance on 64 x 64 crops, scored by the notebook 04 CNN |
+| `09_test_set_autopsy.ipynb` (real results, saved with outputs) | takes the 800 official test clips apart using Hunter's saved predictions (`results/reference/hunter/`): who is in the test set, naive vs artist-level error bars four ways, per-artist accuracy and leave-one-artist-out, per-genre recall with artist-level intervals next to the published numbers, paired model gaps (artist bootstrap vs McNemar, Holm), error overlap, oracle, voting and stacking, the validation-to-test drop, the pretrained row, a second test set of fma_medium artists, duplicates and shared albums, and what a better test set would look like. Needs no data download and no GPU |
 
 All notebooks were run top to bottom on fake data in the FMA file format (`python src/make_synthetic.py data/fake_meta --n 800 --audio-dir data/fake_audio`), not yet on real FMA.
 
