@@ -31,6 +31,7 @@ Open a notebook with its badge, then run its **Setup** cell first. On Colab that
 machine, installs the few packages Colab lacks, and gets the data (`src/colab.py`). On Bouchet or a laptop the cell
 does nothing.
 
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/00_data_dictionary.ipynb) `00_data_dictionary`
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/01_explore_data.ipynb) `01_explore_data`
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/02_baselines.ipynb) `02_baselines`
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/03_artist_leakage_and_other_labels.ipynb) `03_artist_leakage_and_other_labels`
@@ -81,6 +82,7 @@ figures and tables to `results/notebooks/`. To use other folders, set `FMA_META`
 
 | Notebook | What it covers |
 |---|---|
+| `00_data_dictionary.ipynb` | slow walk through the raw files: every column of tracks.csv, which column is the target, what the 518 features are (74 x 7), their scales and skew, the genre tree, how X and y line up, a preprocessing checklist with code, one clip as audio and spectrogram, and what goes into each model |
 | `01_explore_data.ipynb` | listen to clips and look at their waveforms and spectrograms (by genre, artist or track id), files, split, artists per genre, other labels (sub-genres, listens, dates, Echonest), the 518 features, correlation and graphical lasso, PCA and t-SNE |
 | `02_baselines.ipynb` | floors, L1 logistic regression path, ridge, RBF and polynomial SVM, random features and a double-descent curve, MLP, confusion matrices, artist-level bootstrap CIs, feature-set ablation, group permutation importance |
 | `03_artist_leakage_and_other_labels.ipynb` | random vs artist-grouped CV (leakage gap), artist probes, erasing artist directions by projection, mixed-model variance shares, other targets (sub-genre, listens, year, Echonest) |
