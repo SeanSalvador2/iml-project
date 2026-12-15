@@ -33,6 +33,7 @@ does nothing.
 
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/00_data_dictionary.ipynb) `00_data_dictionary`
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/01_explore_data.ipynb) `01_explore_data`
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/01b_data_story.ipynb) `01b_data_story`
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/02_baselines.ipynb) `02_baselines`
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/03_artist_leakage_and_other_labels.ipynb) `03_artist_leakage_and_other_labels`
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/04_cnn_and_sequence_models.ipynb) `04_cnn_and_sequence_models`
@@ -70,6 +71,7 @@ disconnects after about 90 minutes idle or 12 hours total, so save results to Dr
 | `src/colab.py` | Colab setup: installs what is missing, downloads to Drive once with sha1 check, unzips, makes spectrograms once |
 | `src/listen.py` | Play clips and plot waveform, log-mel, chroma and MFCC (notebook 01) |
 | `src/nb_common.py` | Shared notebook helpers: config from env vars, metadata loading, confusion plots, artist-level bootstrap |
+| `src/artist_stats.py` | Artist-aware statistics: split composition and effective number of artists, naive vs cluster-robust (artist-level) standard errors, design effect, paired artist-bootstrap differences, genre vs artist variance shares, nearest-neighbour checks |
 | `src/make_synthetic.py` | Fake FMA-format metadata (and optional mp3s) for smoke tests; numbers on it mean nothing |
 | `src/make_melspecs.py` | mp3 -> log-mel (sr 22050, n_fft 2048, hop 512, 128 mels, 128 x 1292), skips the 6 known-bad clips |
 | `src/cnn.py` | Short-chunk CNN (5 conv blocks), random 3 s crops + SpecAugment, clip-level averaging over crops, Grad-CAM frequency profiles per genre |
@@ -84,7 +86,8 @@ figures and tables to `results/notebooks/`. To use other folders, set `FMA_META`
 |---|---|
 | `00_data_dictionary.ipynb` | slow walk through the raw files: every column of tracks.csv, which column is the target, what the 518 features are (74 x 7), their scales and skew, the genre tree, how X and y line up, a preprocessing checklist with code, one clip as audio and spectrogram, and what goes into each model |
 | `01_explore_data.ipynb` | listen to clips and look at their waveforms and spectrograms (by genre, artist or track id), files, split, artists per genre, other labels (sub-genres, listens, dates, Echonest), the 518 features, correlation and graphical lasso, PCA and t-SNE |
-| `02_baselines.ipynb` | floors, L1 logistic regression path, ridge, RBF and polynomial SVM, random features and a double-descent curve, MLP, confusion matrices, artist-level bootstrap CIs, feature-set ablation, group permutation importance |
+| `01b_data_story.ipynb` | the data before any model, in the order a reader asks: the task in one picture, counts, who made the music (artists per split and genre, effective number of artists), what the labels mean (sub-genres, genre neighbours in full FMA, duplicates), what the 518 numbers measure and whether song length leaks in, which columns know genre vs artist (ANOVA shares), genre distances (centroids, LDA vs PCA, nearest neighbours with and without the same artist), train vs test shift, and naive vs artist-level error bars |
+| `02_baselines.ipynb` | floors, converged L1 logistic regression path with a one-SE choice, ridge, RBF and polynomial SVM, random features and a double-descent curve, MLP, then one single look at test with naive and artist-level intervals, confusion matrices, paired artist-bootstrap comparison, feature-set ablation, group permutation importance (on validation) |
 | `03_artist_leakage_and_other_labels.ipynb` | random vs artist-grouped CV (leakage gap), artist probes, erasing artist directions by projection, mixed-model variance shares, other targets (sub-genre, listens, year, Echonest) |
 | `04_cnn_and_sequence_models.ipynb` (GPU) | short-chunk CNN on log-mels, CRNN (CNN + GRU) and a small transformer over 10 chunks, chunk-shuffle order test, Grad-CAM and band occlusion, saved embeddings, optional per-genre HMMs |
 | `05_vae.ipynb` (GPU) | convolutional VAE on 3 s crops, ELBO, latent PCA, genre and artist probes on the codes, interpolation between genres, held-out-genre novelty score, Griffin-Lim audio |
