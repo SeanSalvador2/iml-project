@@ -1,0 +1,10 @@
+genre,training,validation,test
+Electronic,799,100,100
+Experimental,799,100,100
+Folk,800,100,100
+Hip-Hop,797,100,100
+Instrumental,800,100,100
+International,800,100,100
+Pop,800,100,100
+Rock,799,100,100
+total,6394,800,800

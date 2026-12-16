@@ -1,0 +1,25 @@
+split,genre,clips,artists,artist_id,biggest artist,their share
+test,Electronic,100,33,9067,Broke For Free,0.15
+test,Experimental,100,44,10,Lucky Dragons,0.24
+test,Folk,100,9,77,Big Blood,0.91
+test,Hip-Hop,100,15,16031,The Impossebulls,0.68
+test,Instrumental,100,11,19472,Squire Tuck,0.5
+test,International,100,25,9237,Sláinte,0.27
+test,Pop,100,28,3222,Garmisch,0.29
+test,Rock,100,44,4120,Throwing Muses,0.15
+training,Electronic,799,291,20146,SPCZ,0.03754693366708386
+training,Experimental,799,393,2240,Justice Yeldham,0.02753441802252816
+training,Folk,800,215,9765,Derek Clegg,0.05625
+training,Hip-Hop,797,162,14456,C-Doc,0.05269761606022585
+training,Instrumental,800,98,19461,Blue Dot Sessions,0.26
+training,International,800,206,19607,"Turku, Nomads of the Silk Road",0.03625
+training,Pop,800,243,16362,Fierbinteanu,0.035
+training,Rock,799,361,19498,Scott Holmes,0.026282853566958697
+validation,Electronic,100,36,18846,Azureflux,0.15
+validation,Experimental,100,45,9279,File Under Toner,0.29
+validation,Folk,100,25,22428,Josh Armistead,0.17
+validation,Hip-Hop,100,17,12271,Kellee Maize,0.55
+validation,Instrumental,100,11,21803,TRG Banks,0.47
+validation,International,100,25,3936,Black Sea Hotel,0.23
+validation,Pop,100,26,9454,Phemale,0.41
+validation,Rock,100,43,1860,The Vivisectors,0.21

@@ -1,4 +1,4 @@
-# data and large outputs stay on the cluster
+# Local data, weights, notebook outputs and environments
 data/
 results/*
 !results/.gitkeep
@@ -8,10 +8,12 @@ logs/
 *.pt
 *.mp3
 *.zip
+*.part
 *.tgz
-# python / jupyter
 __pycache__/
 *.pyc
 .ipynb_checkpoints/
 *.executed.ipynb
 .env
+.venv/
+.idea/

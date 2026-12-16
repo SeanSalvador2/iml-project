@@ -1,0 +1,8 @@
+features,columns,RBF SVM (validation)
+harmony (chroma),252,0.405
+harmony (tonnetz),42,0.3075
+loudness / noisiness,14,0.35875
+spectral shape,70,0.51875
+timbre (MFCC),140,0.52625
+timbre + spectral shape,210,0.55625
+all 518,518,0.57375
