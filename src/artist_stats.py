@@ -129,6 +129,19 @@ def knn_same_genre(Xq, yq, aq, Xref, yref, aref, k=10, exclude_same_artist=False
 
 
 # ---------------------------------------------------------------- grouped cross-validation ----------
+def artist_folds(y, groups, n_splits=5, seed=0):
+    """Fold number (0..n_splits-1) for every clip, keeping each group (artist) in a single fold and the genres
+    balanced across folds. Same splitter and seed as oof_scores below, so scores from different models (518-column
+    models here, the CNN in src/cnn.py, pretrained embeddings) line up fold for fold when they are given the same
+    clips in the same order."""
+    from sklearn.model_selection import StratifiedGroupKFold
+    fold = np.empty(len(y), int)
+    cv = StratifiedGroupKFold(n_splits, shuffle=True, random_state=seed)
+    for k, (_, te_i) in enumerate(cv.split(np.zeros((len(y), 1)), y, groups)):
+        fold[te_i] = k
+    return fold
+
+
 def oof_scores(make_model, X, y, groups, n_splits=5, repeats=1, seed=0):
     """Out-of-fold class scores for every clip.
     `groups` decides what must stay together in one fold: artist ids (honest), album ids, or np.arange(n)
