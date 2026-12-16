@@ -4,7 +4,6 @@ Folders (change DATA with the FMA_DATA environment variable if your data lives e
   data/fma_metadata   tracks.csv, features.csv   (from scripts/download_data.py)
   data/fma_small      the 8,000 mp3 clips
   data/mels           log-mel spectrograms, made by src/make_melspecs.py
-  data/embeddings     pretrained-network features, made by src/make_embeddings.py
   results/            figures and tables written by the notebooks
 """
 import os
@@ -16,7 +15,7 @@ import pandas as pd
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 DATA = os.environ.get("FMA_DATA", os.path.join(ROOT, "data"))
 META, AUDIO = os.path.join(DATA, "fma_metadata"), os.path.join(DATA, "fma_small")
-MELS, EMBEDDINGS = os.path.join(DATA, "mels"), os.path.join(DATA, "embeddings")
+MELS = os.path.join(DATA, "mels")
 RESULTS = os.environ.get("FMA_RESULTS", os.path.join(ROOT, "results"))
 
 GENRES = ["Electronic", "Experimental", "Folk", "Hip-Hop", "Instrumental", "International", "Pop", "Rock"]

@@ -1,3 +1,0 @@
-# Notebook 05 only. Install FFmpeg separately and match the torch build.
--r requirements.txt
-torchaudio==2.10.0

@@ -23,7 +23,7 @@ In JupyterLab, start in the repository root and open notebooks from `notebooks/`
 
 ### Locations and storage
 
-- The [downloader](scripts/download_data.py) reads the official FMA archives. Metadata needs about 1.5 GiB including the ZIP. Allow roughly 20 GiB total for metadata, the audio archive, extracted audio and the CNN cache, plus the Python environment. Notebook 05 needs another 10 GiB for its decoded cache.
+- The [downloader](scripts/download_data.py) reads the official FMA archives. Metadata needs about 1.5 GiB including the ZIP. Allow roughly 20 GiB total for metadata, the audio archive, extracted audio and the CNN cache, plus the Python environment.
 - The Python downloader and `bash scripts/download_data.sh data --audio` use the same checks. A checksum failure stops the script. Move the affected file aside and verify the download before trying again.
 - To work on another drive, set `FMA_DATA` and `FMA_RESULTS` to absolute paths **before** starting Jupyter. They default to `data/` and `results/` under the checkout. Pass corresponding locations explicitly to commands that take paths. For instance, if the data folder is `D:/FMA`, use `python scripts/download_data.py D:/FMA --audio` and point the mel builder at `D:/FMA/fma_metadata` and `D:/FMA/fma_small`.
 - Local runs write under `results/`. The tracked `reference/` files are a snapshot of the full descriptor run. The notebooks never silently substitute those files for a missing local result.
@@ -104,7 +104,7 @@ The default fit uses 30 epochs per seed, batch size 64, AdamW, a one-cycle sched
 
 ### Reuse checks
 
-- **Mel cache.** Use the three pairs of `*_X.npy` and `*_y.csv` in `data/mels/`. The skip list must have only its header. The training script checks shapes, finite values, labels, track order and exact duplicate spectrograms across splits. A cache with 64 × 300 values belongs to the earlier embedding experiment and cannot supply this CNN.
+- **Mel cache.** Use the three pairs of `*_X.npy` and `*_y.csv` in `data/mels/`. The skip list must have only its header. The training script checks shapes, finite values, labels, track order and exact duplicate spectrograms across splits. Each spectrogram must have 128 bands and 1,292 time frames.
 - **CNN runs.** Use `results/cnn/seed0`, `seed1` and `seed2`. Each contains `history.csv`, validation and test crop scores and their track IDs. New runs write `complete.json`. Training all three seeds in one command prevents a partial rerun from being paired with earlier scores. Keep legacy runs in a separate folder before starting another fit.
 - **Older files.** The loader can read Sean's original complete folders with training scores and IDs. It checks IDs, history length, array dimensions and final validation accuracy. Older files omit a settings record, so verify the original training command, including width 32 and 30 epochs. When provenance is uncertain, train into a fresh directory.
 - **Memory.** On Windows, start the training command with `--workers 0` to avoid copying large arrays into spawned workers. Use at least one worker for the separate mel builder. Reduce its decoder count if memory is tight.
@@ -122,15 +122,9 @@ The default fit uses 30 epochs per seed, batch size 64, AdamW, a one-cycle sched
 
 If a notebook cannot find a prediction file, confirm that it shares the same `FMA_RESULTS` setting as 02. For an ID mismatch check the data folder, exclusions and split before rerunning the upstream step. Do not drop mismatched rows to force a comparison.
 
-## 05 · Optional frozen features
-
-Only this extension needs FFmpeg on the executable path and `python -m pip install -r requirements-optional.txt`. Match the torchaudio build to the installed PyTorch build. Run the two preprocessing commands in [05](notebooks/05_pretrained.ipynb) before executing the notebook. The cache decodes each clip once, and the [embedding script](src/make_embeddings.py) applies the published [EfficientAT](https://github.com/fschmid56/EfficientAT) weights to three ten-second windows. The classifier receives their mean 960-dimensional embedding. Training fits only the standardizer and L2 logistic model.
-
-The network was pretrained on AudioSet, including some music labels. External data and the classifier both differ from the primary comparison. Its files use the `05_` prefix and stay separate. A limited preview cannot substitute for full embeddings.
-
 ## Reproducibility checklist
 
 - Run `python -m unittest discover -s tests -v` from the project root. The tests cover optimization, kernel calculations, split integrity, resampling, saved statistics and CNN files. They require no network access or FMA download after installation.
-- The [recorded tables](reference/) use Python 3.12 and the numerical versions in `requirements.txt`. All 7,994 eligible tracks were used for the descriptor experiment. The artist-fold comparison uses just the official training rows. The CNN and optional embedding workflows were checked on 64 training, 16 validation and 16 test clips. The CNN check used one epoch per seed. Those checks provide no full-data performance estimates.
-- Keep the original test split and the tuning history visible. Training randomness, hardware and audio decoders can affect a fresh run. Never combine metrics from the earlier CNN-feature SVM with the direct CNN outputs.
-- The consolidated workflow lives on `main`. The former exploratory notebooks and alternative kernel experiments remain available in Git history. The documentation and cells here are for running and checking the code. The team writes the course report independently.
+- The [recorded tables](reference/) use Python 3.12 and the numerical versions in `requirements.txt`. All 7,994 eligible tracks were used for the descriptor experiment. The artist-fold comparison uses just the official training rows. The CNN check used 64 training, 16 validation and 16 test clips with one epoch per seed. Use the three full 30-epoch runs for the model comparison.
+- Keep the original test split and the tuning history visible. Training randomness, hardware and audio decoders can affect a fresh run.
+- Use notebooks 01–04 on `main` to run and check the three classifiers. The team writes the course report independently.
