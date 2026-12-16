@@ -16,7 +16,7 @@ from multiprocessing import Pool
 import numpy as np
 import pandas as pd
 
-from fma_data import BAD_SMALL, load_tracks
+from fma import BAD_SMALL
 
 SECONDS = 30
 
@@ -40,7 +40,7 @@ def main():
     ap.add_argument("--workers", type=int, default=4)
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    t = load_tracks(a.meta_dir)
+    t = pd.read_csv(os.path.join(a.meta_dir, "tracks.csv"), index_col=0, header=[0, 1], low_memory=False)
     t = t[t[("set", "subset")] == "small"].drop(index=BAD_SMALL, errors="ignore")
     for split in ["training", "validation", "test"]:
         ts = t[t[("set", "split")] == split]

@@ -2,16 +2,7 @@ numpy
 pandas
 scikit-learn>=1.3
 matplotlib
-# CNN / spectrograms (cluster):
-torch
-librosa>=0.10
-soundfile
-# notebooks:
 jupyter
-scipy
-statsmodels
-hmmlearn
-# optional, only for src/pretrained_embeddings.py (install the ones you use):
-#   onnxruntime            (--model effnet)
-#   panns_inference        (--model panns)
-#   transformers nnAudio   (--model mert, --model clap)
+librosa>=0.10      # spectrograms (notebook 01, src/make_melspecs.py)
+torch              # src/cnn.py, src/make_embeddings.py
+torchaudio         # src/make_embeddings.py

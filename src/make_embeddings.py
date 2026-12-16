@@ -8,9 +8,8 @@ For each window we keep the 960 pooled activations before the classifier (the "e
 527 AudioSet logits; then we average the three windows.
 
 Needs the decoded audio from src/make_audio_cache.py.
-Why this one next to src/pretrained_embeddings.py: it is small enough for a laptop CPU (about 0.35 s per clip on one
-core, 45 minutes for fma_small) and its weights sit on GitHub, so it also works where Hugging Face, Zenodo and
-essentia.upf.edu are blocked. The output has the same layout, so notebook 10 picks it up as one more embedding.
+Why this network: it is small enough for a laptop CPU (about 0.35 s per clip on one core, 45 minutes for
+fma_small) and its weights are a single file on GitHub. Notebook 05 reads the output.
 
 Output: OUT/audioset_<model>/{split}_X.npy (n, 960), {split}_tags.npy (n, 527), {split}_y.csv, info.json
         OUT/audioset_<model>_tags/ (the 527 label scores again, laid out as an embedding)
@@ -170,7 +169,7 @@ def main():
     info = {"model": "audioset_" + a.model, "weights": "EfficientAT " + WEIGHTS[a.model][1] + " (AudioSet), GitHub release",
             "sample_rate": SR_NET, "standin": False, "limit": a.limit}
     json.dump(info, open(os.path.join(a.out, "info.json"), "w"), indent=1)
-    # The 527 AudioSet label scores as a second "embedding" folder, so notebook 10 also scores them. Unlike the 960
+    # The 527 AudioSet label scores as a second "embedding" folder (not used by the notebooks). Unlike the 960
     # activations these columns have names ("Guitar", "Rapping", ...), which makes the linear model readable.
     tags_dir = a.out + "_tags"
     os.makedirs(tags_dir, exist_ok=True)

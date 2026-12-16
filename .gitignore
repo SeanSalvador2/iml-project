@@ -1,18 +1,10 @@
-# data and large outputs stay on the cluster
+# data, model outputs and large arrays stay on the machine that made them
 data/
-results/*
-!results/.gitkeep
-!results/reference/
-logs/
+results/cnn/
 *.npy
 *.npz
 *.pt
 *.mp3
 *.zip
-*.tgz
-# python / jupyter
 __pycache__/
-*.pyc
 .ipynb_checkpoints/
-*.executed.ipynb
-.env

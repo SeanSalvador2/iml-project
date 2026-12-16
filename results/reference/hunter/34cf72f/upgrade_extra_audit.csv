@@ -1,4 +1,0 @@
-cohort,candidates,invalid_features,unknown_group,shared_artist,shared_album,shared_fingerprint,kept
-small_train,6400,0,0,0,392,0,6008
-small_refit,7200,0,0,0,272,0,6928
-extra,30916,0,231,0,634,10,30041
