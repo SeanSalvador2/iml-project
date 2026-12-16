@@ -41,7 +41,9 @@ does nothing.
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/05_vae.ipynb) `05_vae`
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/06_trust_and_stats.ipynb) `06_trust_and_stats`
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/07_diffusion_optional.ipynb) `07_diffusion_optional`
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/08_more_class_methods.ipynb) `08_more_class_methods`
 - [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/09_test_set_autopsy.ipynb) `09_test_set_autopsy`
+- [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/SeanSalvador2/iml-project/blob/sean-salvador/notebooks/10_pretrained_embeddings.ipynb) `10_pretrained_embeddings`
 
 **One-time steps (the repo is private):**
 1. The first time a badge opens, Colab asks to connect to GitHub. Allow it and tick "include private repos".
@@ -56,7 +58,7 @@ Each notebook's Setup cell gets only what it needs:
 
 | notebooks | `AUDIO` | `MELS` | first time | later sessions |
 |---|---|---|---|---|
-| 02, 03, 06 | `None` | `False` | metadata only, about a minute | seconds |
+| 02, 03, 06, 08, 09, 10 | `None` | `False` | metadata only, about a minute | seconds |
 | 01 | `"sample"` | `False` | metadata + audio zip, then 25 clips per genre unzipped | about a minute |
 | 04, 05, 07 | `None` | `True` | audio zip, then all spectrograms are made once (about an hour) and saved to Drive | copy 2.6 GB from Drive, a few minutes |
 
@@ -76,8 +78,10 @@ disconnects after about 90 minutes idle or 12 hours total, so save results to Dr
 | `results/reference/hunter/` | Hunter's saved real results (test-set predictions of 11 models, audits), copied from his branch for notebook 09; see the README there |
 | `src/artist_stats.py` | Artist-aware statistics: split composition and effective number of artists, naive vs cluster-robust (artist-level) standard errors, design effect, artist bootstrap, leave-one-artist-out, paired artist-bootstrap differences, genre vs artist variance shares, nearest-neighbour checks, grouped out-of-fold scores, temperature scaling and ECE, beta-binomial fit, artist-weighted conformal sets |
 | `src/make_synthetic.py` | Fake FMA-format metadata (and optional mp3s) for smoke tests; numbers on it mean nothing |
-| `src/make_melspecs.py` | mp3 -> log-mel (sr 22050, n_fft 2048, hop 512, 128 mels, 128 x 1292), skips the 6 known-bad clips |
-| `src/cnn.py` | Short-chunk CNN (5 conv blocks), random 3 s crops + SpecAugment, clip-level averaging over crops, Grad-CAM frequency profiles per genre |
+| `src/make_melspecs.py` | mp3 -> log-mel (sr 22050, n_fft 2048, hop 512, 128 mels, 128 x 1292), written straight to disk so it never holds all clips in memory; skips the 6 known-bad clips and says loudly if any other clip was skipped; `<split>_y.csv` has track_id, genre, artist_id |
+| `src/cnn.py` | Short-chunk CNN (5 conv blocks), random 3 s crops + SpecAugment, clip-level averaging over crops. A fixed number of epochs and several seeds (no checkpoint picking on validation); saves per-crop scores and embeddings for every clip; test is scored only with `--score-test`; Grad-CAM frequency profiles per genre on validation clips, at most 2 per artist. `--oof-fold k` trains on 4 of 5 artist-grouped folds of all clips and scores the fifth (same folds as notebook 03b), `--oof-merge` joins the folds |
+| `src/pretrained_embeddings.py` | Runs every clip once through a frozen pretrained network and saves the embedding: `--model effnet` (Discogs-EffNet through ONNX Runtime, Hunter's route), `panns` (CNN14), `mert` (MERT-v1-95M, all 13 layers), `clap` (LAION-CLAP music, plus zero-shot genre scores from text prompts). Needs internet once for the weights, or `--checkpoint`; `--standin` uses random weights to test the pipeline. Extra packages: `pip install onnxruntime panns_inference transformers nnAudio` (only for the models you run) |
+| `src/make_listening_sheet.py` | Human baseline: draws 10 clips per genre with at most one per artist, writes 3 s and 30 s excerpts under neutral file names plus answer sheets, then scores the filled-in sheets (accuracy with exact intervals, agreement between listeners, paired comparison with a model) |
 
 ## Notebooks (`notebooks/`)
 Teaching-style starter notebooks that reuse `src/`. They read the data from the repo's `data/` folder and write
@@ -93,13 +97,15 @@ figures and tables to `results/notebooks/`. To use other folders, set `FMA_META`
 | `02_baselines.ipynb` | floors, converged L1 logistic regression path with a one-SE choice, ridge, RBF and polynomial SVM, random features and a double-descent curve, MLP, then one single look at test with naive and artist-level intervals, confusion matrices, paired artist-bootstrap comparison, feature-set ablation, group permutation importance (on validation) |
 | `03_artist_leakage_and_other_labels.ipynb` | random vs artist-grouped CV (leakage gap), artist probes, erasing artist directions by projection, mixed-model variance shares, other targets (sub-genre, listens, year, Echonest) |
 | `03b_artist_grouped_cv.ipynb` | a second ruler: 5-fold cross-validation grouped by artist over all 7,994 clips with settings fixed in advance; leakage gap (random vs album vs artist folds); paired model ranking; beta-binomial test that errors cluster by artist (accuracy on a new artist); temperature scaling and reliability; conformal sets calibrated across artists, with coverage per artist and per genre; saves out-of-fold scores |
-| `04_cnn_and_sequence_models.ipynb` (GPU) | short-chunk CNN on log-mels, CRNN (CNN + GRU) and a small transformer over 10 chunks, chunk-shuffle order test, Grad-CAM and band occlusion, saved embeddings, optional per-genre HMMs |
+| `04_cnn_and_sequence_models.ipynb` (GPU) | short-chunk CNN on log-mels with 3 seeds and a fixed number of epochs, per-crop scores and embeddings saved, how many seconds the model needs, CRNN (CNN + GRU) and a small transformer over 10 chunks, the order test three ways (shuffle at test time, train on shuffled chunks, no positional embedding) with paired artist-level intervals, Grad-CAM and band occlusion on validation clips spread over artists, per-genre HMMs against the same model with frames shuffled, then one look at test |
 | `05_vae.ipynb` (GPU) | convolutional VAE on 3 s crops, ELBO, latent PCA, genre and artist probes on the codes, interpolation between genres, held-out-genre novelty score, Griffin-Lim audio |
 | `06_trust_and_stats.ipynb` | calibration and temperature scaling, conformal prediction sets (LAC, APS), FGSM and PGD robustness, likelihood-ratio tests vs artist bootstrap, Poisson and negative-binomial GLMs for listens with splines |
 | `07_diffusion_optional.ipynb` (GPU, optional) | small class-conditional DDPM with classifier-free guidance on 64 x 64 crops, scored by the notebook 04 CNN |
+| `08_more_class_methods.ipynb` | five small CPU experiments on the 518 descriptors, training and validation only: song length as a shortcut, a sparse graph per genre used as a classifier (graphical lasso vs LDA vs QDA), kernel smoothing read as attention over training artists plus Gaussian-process variance, clips-vs-artists learning curves, and the tuning lottery (how often each SVM setting wins when validation artists are resampled) |
 | `09_test_set_autopsy.ipynb` (real results, saved with outputs) | takes the 800 official test clips apart using Hunter's saved predictions (`results/reference/hunter/`): who is in the test set, naive vs artist-level error bars four ways, per-artist accuracy and leave-one-artist-out, per-genre recall with artist-level intervals next to the published numbers, paired model gaps (artist bootstrap vs McNemar, Holm), error overlap, oracle, voting and stacking, the validation-to-test drop, the pretrained row, a second test set of fma_medium artists, duplicates and shared albums, and what a better test set would look like. Needs no data download and no GPU |
+| `10_pretrained_embeddings.ipynb` | frozen pretrained embeddings from `src/pretrained_embeddings.py` as a fixed feature map: linear probe (penalty chosen by artist-grouped CV inside training) and Hunter's RBF SVM recipe, MERT layer by layer, CLAP zero-shot, kernel mean with the descriptors, artist-grouped CV over all clips with the leakage gap and new-artist accuracy, then one look at test with artist-level intervals and paired differences against the descriptor SVM |
 
-All notebooks were run top to bottom on fake data in the FMA file format (`python src/make_synthetic.py data/fake_meta --n 800 --audio-dir data/fake_audio`), not yet on real FMA.
+All notebooks were run top to bottom on fake data in the FMA file format (`python src/make_synthetic.py data/fake_meta --n 800 --audio-dir data/fake_audio`). Notebook 09 is the exception: it runs on real saved predictions. Notebook 10 was tested with random-weight stand-in embeddings (`--standin`), so its code path is checked but the real pretrained weights have not been loaded here.
 
 ### What we took from the dataset repo (`mdeff/fma`)
 - Sanity check: their `usage.ipynb` gets **46.4%** test accuracy on fma_small with a default RBF SVM on the 140 MFCC features. Notebook 02 reruns that exact recipe first.
