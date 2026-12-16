@@ -40,6 +40,11 @@ python src/make_embeddings.py --cache data/audio22k --model mn10_as --out data/e
 | `04_cnn` | A small CNN on log-mel spectrograms, compared with the SVM. |
 | `05_pretrained` | Sub-question: do features from a bigger network help? Logistic regression on features from a network pretrained on AudioSet. |
 
+## Explorations
+`explorations/` holds side experiments (calibration and conformal sets, more class methods, a close look at the
+test set, sequence models, a VAE, a diffusion model). They are optional and come after the five notebooks above.
+See `explorations/README.md`.
+
 ## Code
 | File | What it does |
 |---|---|

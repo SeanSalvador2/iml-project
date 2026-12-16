@@ -1,0 +1,41 @@
+genre,group,feature,statistic,number,coefficient,vs_rest_mean
+Electronic,energy / rhythm,zcr,mean,01,-0.6869137602148466,-0.6869137602148466
+Electronic,spectral shape,spectral_centroid,median,01,0.6274580463490255,0.6274580463490255
+Electronic,spectral shape,spectral_contrast,mean,05,-0.4403661728327553,-0.515755484613971
+Electronic,timbre (MFCC),mfcc,mean,01,0.4925017748749313,0.5125844419220902
+Electronic,timbre (MFCC),mfcc,max,04,-0.4527832571351056,-0.5106695994802669
+Experimental,timbre (MFCC),mfcc,mean,01,-0.46141168567910995,-0.5776023701396713
+Experimental,spectral shape,spectral_contrast,mean,03,-0.5276891315419895,-0.5276891315419895
+Experimental,timbre (MFCC),mfcc,max,01,-0.44124122243842995,-0.5169771653267162
+Experimental,energy / rhythm,rmse,skew,01,-0.42604729770676747,-0.49928862763258863
+Experimental,spectral shape,spectral_contrast,median,02,-0.38654608055059714,-0.4569144779294754
+Folk,spectral shape,spectral_rolloff,mean,01,-1.0139624400199485,-1.0250673582306904
+Folk,timbre (MFCC),mfcc,max,04,0.5739767734908674,0.6627704355208451
+Folk,timbre (MFCC),mfcc,kurtosis,01,-0.5765960236482326,-0.5942017070141687
+Folk,spectral shape,spectral_contrast,mean,05,0.5066295406187877,0.5665253307592211
+Folk,spectral shape,spectral_bandwidth,skew,01,-0.5670793504795767,-0.5648935953010044
+Hip-Hop,energy / rhythm,rmse,skew,01,0.7862640763261539,0.886210085547893
+Hip-Hop,timbre (MFCC),mfcc,median,01,0.7481383398841546,0.8358918379727196
+Hip-Hop,spectral shape,spectral_bandwidth,std,01,-0.5811472535416973,-0.6589393913189322
+Hip-Hop,energy / rhythm,rmse,mean,01,0.6045842747941227,0.5808425595301713
+Hip-Hop,timbre (MFCC),mfcc,kurtosis,02,-0.5267412325292696,-0.5428646175709506
+Instrumental,spectral shape,spectral_bandwidth,mean,01,-0.6230513341206261,-0.6187955732665623
+Instrumental,timbre (MFCC),mfcc,max,04,-0.4635831611389894,-0.523012346913277
+Instrumental,spectral shape,spectral_bandwidth,kurtosis,01,0.40276988446593265,0.5149018807529562
+Instrumental,timbre (MFCC),mfcc,std,02,0.33442904108582744,0.46088007196795366
+Instrumental,timbre (MFCC),mfcc,mean,03,0.41330311764537736,0.4339386785214853
+International,timbre (MFCC),mfcc,std,02,-0.8851572161748833,-0.9329327934728587
+International,timbre (MFCC),mfcc,median,01,-0.6142744866199548,-0.7211513923176911
+International,energy / rhythm,rmse,skew,01,-0.5515071563233634,-0.6426713231944126
+International,timbre (MFCC),mfcc,max,01,0.49730880041700115,0.5556514322223479
+International,timbre (MFCC),mfcc,mean,03,-0.4416284890705885,-0.5431260148681899
+Pop,timbre (MFCC),mfcc,max,04,0.38840259193747767,0.4506856566026854
+Pop,timbre (MFCC),mfcc,std,01,0.3682926792764456,0.37212517836944947
+Pop,spectral shape,spectral_centroid,std,01,-0.43426236962695564,-0.35266290374072234
+Pop,energy / rhythm,rmse,mean,01,0.38269831604216986,0.3272586066707966
+Pop,timbre (MFCC),mfcc,median,02,0.30124425596564014,0.2965990742936575
+Rock,spectral shape,spectral_bandwidth,kurtosis,01,-0.8129415104464995,-0.8744825705755377
+Rock,timbre (MFCC),mfcc,mean,01,0.6478886999263005,0.690169499123655
+Rock,timbre (MFCC),mfcc,std,01,0.5733116169704231,0.6064325357339951
+Rock,spectral shape,spectral_bandwidth,median,01,-0.5705673267097856,-0.5109093824339864
+Rock,spectral shape,spectral_centroid,std,01,-0.5711962612036329,-0.5091587798283534
