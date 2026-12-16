@@ -11,3 +11,7 @@ jupyter
 scipy
 statsmodels
 hmmlearn
+# optional, only for src/pretrained_embeddings.py (install the ones you use):
+#   onnxruntime            (--model effnet)
+#   panns_inference        (--model panns)
+#   transformers nnAudio   (--model mert, --model clap)
