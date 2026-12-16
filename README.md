@@ -2,8 +2,11 @@
 
 Team: Adrien de Botton, Hunter Gould, Sean Salvador.
 
-**Question:** how well can we predict the genre of a 30-second clip by an artist the model has never heard, and
-what does the model use to do it?
+**Question:** how well can we classify the genre of a 30-second music clip, and which models and features do it best?
+
+We compare three models from the course (L1 logistic regression, a kernel SVM, a CNN on spectrograms), and look at
+three sub-questions along the way: which features matter, how much the artist affects the score, and whether
+features from a pretrained network help.
 
 ## Data
 `fma_small` from the Free Music Archive dataset (Defferrard et al., 2017, github.com/mdeff/fma): 8,000 clips of 30 s,
@@ -33,9 +36,9 @@ python src/make_embeddings.py --cache data/audio22k --model mn10_as --out data/e
 |---|---|
 | `01_data` | What is one example, how much data is there, and who made the music? |
 | `02_baselines` | L1 logistic regression and an RBF kernel SVM on the 518 precomputed features: test accuracy, confusion matrices, which feature families matter. Extra: double descent with random features. |
-| `03_artist_split` | Is the model recognizing the genre or the artist? Cross-validation with random folds vs folds that keep each artist together, and how much one artist moves the official test score. |
+| `03_artist_split` | Sub-question: how much does the artist affect the score? Cross-validation with random folds vs folds that keep each artist together, and how much one artist moves the official test score. |
 | `04_cnn` | A small CNN on log-mel spectrograms, compared with the SVM. |
-| `05_pretrained` | Logistic regression on features from a network pretrained on AudioSet. |
+| `05_pretrained` | Sub-question: do features from a bigger network help? Logistic regression on features from a network pretrained on AudioSet. |
 
 ## Code
 | File | What it does |
