@@ -1,6 +1,7 @@
 # data, model outputs and large arrays stay on the machine that made them
 data/
 results/cnn/
+results/cnn_whole/
 *.npy
 *.npz
 *.pt
