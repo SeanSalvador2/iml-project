@@ -1,0 +1,5 @@
+model,validation accuracy,test accuracy,95% low,95% high
+seed0,0.585,0.5,,
+seed1,0.59,0.5,,
+seed2,0.599,0.478,,
+all runs averaged,0.592,0.502,0.413,0.62

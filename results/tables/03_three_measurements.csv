@@ -1,0 +1,4 @@
+how measured,accuracy,95% low,95% high
+official test (800 clips),0.48,0.39,0.582
+official test without Big Blood,0.52,0.448,0.591
+"artist folds, all 7,994 clips",0.541,0.519,0.565

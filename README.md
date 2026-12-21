@@ -58,6 +58,21 @@ whole-clip CNN minus crop CNN (same seed) +3.6 (0.9 to 6.7); pretrained minus SV
 With 5-fold cross-validation on all 7,994 clips, the SVM scores 60.9% when folds are random but 54.1% when each
 artist stays in one fold (notebook 03).
 
+## Figures and tables
+Saved copies of the notebook outputs, so they can be viewed on GitHub without running anything.
+
+| File | What it shows |
+|---|---|
+| `results/figures/summary_test_accuracy.png` | test accuracy and artist intervals for every model (one chart) |
+| `results/figures/01_one_example.png` | one clip as a waveform, a log-mel spectrogram and its features |
+| `results/figures/01_artists_per_genre.png` | how few artists make up each genre's test clips |
+| `results/figures/02_lasso_path.png` | L1 path: validation accuracy, features used, which families enter first |
+| `results/figures/02_confusion.png`, `04_confusion.png`, `05_confusion.png` | which genres get confused, per model |
+| `results/figures/02_double_descent.png` | extra: double descent with random features |
+| `results/figures/03_random_vs_artist_folds.png` | cross-validation with random folds vs artist folds |
+| `results/figures/04_training_curves.png`, `04_whole_vs_crops_loss.png` | CNN training curves; crops vs whole clips |
+| `results/tables/*.csv` | the numbers behind each table in the notebooks (file names start with the notebook number) |
+
 ## Explorations
 `explorations/` holds side experiments (calibration and conformal sets, more class methods, a close look at the
 test set, sequence models, a VAE, a diffusion model). They are optional and come after the five notebooks above.

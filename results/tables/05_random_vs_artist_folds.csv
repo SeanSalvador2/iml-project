@@ -1,0 +1,3 @@
+model,random folds,artist folds,95% low,95% high,drop
+RBF SVM on the 518 features,0.609,0.541,0.519,0.565,0.068
+logistic regression on the pretrained embedding,0.678,0.643,0.618,0.667,0.035

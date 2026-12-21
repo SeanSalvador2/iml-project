@@ -1,0 +1,6 @@
+features,columns,L1 logistic (validation),RBF SVM (validation)
+timbre (MFCC),140,0.504,0.526
+spectral shape,70,0.471,0.519
+harmony (chroma + tonnetz),294,0.415,0.438
+timbre + spectral shape,210,0.546,0.556
+all 518,518,0.546,0.574

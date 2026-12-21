@@ -1,0 +1,4 @@
+model,test accuracy,95% low,95% high
+nearest centroid,0.409,0.333,0.501
+L1 logistic regression,0.439,0.341,0.547
+RBF SVM,0.48,0.39,0.582

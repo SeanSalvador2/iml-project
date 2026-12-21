@@ -1,0 +1,9 @@
+genre,accuracy,95% low,95% high,artists
+Pop,0.307,0.262,0.354,297
+Experimental,0.467,0.423,0.515,482
+Instrumental,0.496,0.389,0.587,120
+International,0.56,0.504,0.618,256
+Electronic,0.603,0.56,0.641,360
+Folk,0.605,0.519,0.69,249
+Rock,0.645,0.602,0.687,448
+Hip-Hop,0.646,0.585,0.7,194

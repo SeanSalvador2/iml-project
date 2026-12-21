@@ -1,0 +1,2 @@
+seed,crops: validation,whole: validation,crops: test,whole: test,whole minus crops (test),95% low,95% high,whole: final training loss
+seed0,0.585,0.618,0.5,0.536,0.036,0.009,0.067,1.402
