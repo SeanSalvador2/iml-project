@@ -24,6 +24,7 @@ Before notebook 04 (spectrograms about 1 hour, CNN about 1 hour per seed on a CP
 ```bash
 python src/make_melspecs.py --meta-dir data/fma_metadata --audio-dir data/fma_small --out data/mels
 python src/cnn.py --mels data/mels --out results/cnn --seeds 0 1 2
+python src/cnn.py --mels data/mels --out results/cnn_whole --seeds 0 --whole    # optional: whole clips, about 5 hours on a CPU
 ```
 Before notebook 05 (about 1 hour on a CPU):
 ```bash
@@ -37,8 +38,25 @@ python src/make_embeddings.py --cache data/audio22k --model mn10_as --out data/e
 | `01_data` | What is one example, how much data is there, and who made the music? |
 | `02_baselines` | L1 logistic regression and an RBF kernel SVM on the 518 precomputed features: test accuracy, confusion matrices, which feature families matter. Extra: double descent with random features. |
 | `03_artist_split` | Sub-question: how much does the artist affect the score? Cross-validation with random folds vs folds that keep each artist together, and how much one artist moves the official test score. |
-| `04_cnn` | A small CNN on log-mel spectrograms, compared with the SVM. |
+| `04_cnn` | A small CNN on log-mel spectrograms, compared with the SVM; also training on 3-second crops vs whole clips. |
 | `05_pretrained` | Sub-question: do features from a bigger network help? Logistic regression on features from a network pretrained on AudioSet. |
+
+## Results (official test set, 800 clips)
+95% intervals resample artists (see Notes). Chance is 12.5%.
+
+| Model | Test accuracy | 95% interval |
+|---|---|---|
+| Nearest centroid (floor) | 40.9% | 33.3 to 50.1 |
+| L1 logistic regression, 518 features | 43.9% | 34.1 to 54.7 |
+| RBF kernel SVM, 518 features | 48.0% | 39.0 to 58.2 |
+| CNN on 3-second crops, 3 runs averaged | 50.2% | 41.3 to 62.0 |
+| CNN on whole clips, 1 run | 53.6% | 44.8 to 64.5 |
+| Logistic regression on a pretrained AudioSet network | 59.8% | 49.4 to 71.6 |
+
+Paired differences on the same test clips: SVM minus L1 +4.1 (1.3 to 7.2); crop CNN minus SVM +2.2 (-3.4 to 7.1);
+whole-clip CNN minus crop CNN (same seed) +3.6 (0.9 to 6.7); pretrained minus SVM +11.7 (6.2 to 16.5).
+With 5-fold cross-validation on all 7,994 clips, the SVM scores 60.9% when folds are random but 54.1% when each
+artist stays in one fold (notebook 03).
 
 ## Explorations
 `explorations/` holds side experiments (calibration and conformal sets, more class methods, a close look at the
